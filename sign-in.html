@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vellora — Sign In (Jos, Plateau State)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#FF5A1F',
+              hover: '#E64A12',
+              soft: 'rgba(255, 90, 31, 0.14)',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="sign-in.css" />
+</head>
+<body class="min-h-screen antialiased selection:bg-[#FF5A1F]/30 selection:text-white">
+
+  <!-- Top Navigation Header -->
+  <header id="topHeader" class="sticky top-0 z-30 border-b border-[#1E1E24] bg-[#000000]/90 backdrop-blur-md">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <!-- Left: Vellora Brand + Jos Location Badge -->
+      <div class="flex items-center gap-3">
+        <a href="#top" class="flex items-center gap-2.5 focus:outline-none">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FF5A1F] text-white shadow-sm">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 11h18"></path>
+              <path d="M5 11a7 7 0 0 1 14 0"></path>
+              <path d="M12 4v1"></path>
+              <path d="M4 15h16a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a1 1 0 0 1 1-1z"></path>
+            </svg>
+          </span>
+          <span class="text-lg font-bold tracking-tight">Vellora</span>
+        </a>
+
+        <span class="hidden items-center gap-1.5 rounded-full border border-[#FF5A1F]/35 bg-[#FF5A1F]/12 px-2.5 py-1 text-xs font-medium text-[#FF5A1F] sm:inline-flex">
+          Jos · Plateau State
+        </span>
+      </div>
+
+      <!-- Right: Theme Toggle + Top Nav Links -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <button
+          type="button"
+          id="themeToggleBtn"
+          onclick="toggleTheme()"
+          aria-label="Toggle light and dark mode"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-[#27272F] bg-[#111115] px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-[#FF5A1F]/60 hover:text-white"
+        >
+          <svg id="sunIcon" class="hidden h-4 w-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg id="moonIcon" class="h-4 w-4 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span id="themeLabel">Light Mode</span>
+        </button>
+
+        <a href="#partner" onclick="showInfoModal('Become a Vellora Partner', 'List your restaurant, grill house, or bakery in Jos, Plateau State on Vellora and manage incoming orders across the city.')" class="hidden text-xs font-medium text-zinc-400 transition hover:text-[#FF5A1F] md:inline">
+          Become a Partner
+        </a>
+        <a href="#help" onclick="showInfoModal('Vellora Support · Jos', 'Need help signing in or tracking a Jos order? Reach Vellora support anytime or reset your password from the sign-in card.')" class="hidden text-xs font-medium text-zinc-400 transition hover:text-[#FF5A1F] sm:inline">
+          Help
+        </a>
+        <button
+          type="button"
+          onclick="focusSignIn()"
+          class="text-xs font-semibold text-[#FF5A1F] transition hover:text-[#E64A12] sm:text-sm"
+        >
+          Sign In
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Status Banner (Shown after action or reset) -->
+  <div id="statusBanner" class="mx-auto mt-4 hidden max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="surface-subtle flex items-center justify-between gap-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300">
+      <span id="statusBannerText">Ready to sign in to Vellora.</span>
+      <button type="button" onclick="hideBanner()" class="text-emerald-400 hover:text-white">&times;</button>
+    </div>
+  </div>
+
+  <!-- Split Hero + Sign-In Card Layout -->
+  <main id="top" class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+
+      <!-- Left Column: Jos Headline, Food Showcase & Social Proof (7 cols) -->
+      <section class="space-y-6 lg:col-span-7">
+        <div class="space-y-3">
+          <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
+            Satisfy your cravings.<br />
+            <span class="text-[#FF5A1F]">Delivered fast</span> to your door.
+          </h1>
+          <p class="max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+            Order from top local kitchens across <strong class="font-semibold text-zinc-200 [&:not(.dark)]:text-gray-900">Jos, Plateau State</strong>—including Kwila's Cuisine, Kilimanjaro, and Kili Grills—with fast multi-kitchen delivery.
+          </p>
+        </div>
+
+        <!-- Food Spread Showcase Card -->
+        <div class="surface-card overflow-hidden rounded-2xl p-2.5 shadow-xl">
+          <div class="relative overflow-hidden rounded-xl bg-zinc-950">
+            <img
+              src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=80"
+              alt="Fresh burgers, pizza slices, grilled dishes, and chilled drinks on a dining table"
+              class="h-64 w-full object-cover object-center sm:h-80"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+            <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-xs text-white">
+              <span class="rounded-lg bg-black/70 px-3 py-1.5 font-medium backdrop-blur-sm">
+                Rayfield &middot; Anglo-Jos &middot; Bukuru &middot; Terminus
+              </span>
+              <span class="rounded-lg bg-[#FF5A1F] px-3 py-1.5 font-semibold text-white shadow">
+                Up to 3 kitchens per order
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 100k+ Social Proof Strip -->
+        <div class="flex items-center gap-3.5 pt-1">
+          <div class="flex -space-x-2.5" aria-hidden="true">
+            <span class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-black bg-[#FF5A1F] text-xs font-bold text-white">GV</span>
+            <span class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-black bg-emerald-600 text-xs font-bold text-white">KC</span>
+            <span class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-black bg-amber-500 text-xs font-bold text-black">KJ</span>
+          </div>
+          <p class="text-sm font-medium text-zinc-400">
+            Joined by <strong class="font-bold text-zinc-100 [&:not(.dark)]:text-gray-900">over 100k+</strong> food lovers
+          </p>
+        </div>
+      </section>
+
+      <!-- Right Column: Vellora Sign In & Quick Create Account Card (5 cols) -->
+      <section class="lg:col-span-5">
+        <div class="surface-card rounded-2xl p-6 shadow-2xl sm:p-7">
+
+          <!-- View Switcher / Card Header -->
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 id="authCardTitle" class="text-2xl font-bold tracking-tight">Sign In to Vellora</h2>
+              <p id="authCardSubtitle" class="mt-1 text-sm text-zinc-400">
+                Don't have an account?
+                <button type="button" onclick="toggleAuthMode('register')" class="font-semibold text-[#FF5A1F] underline-offset-2 hover:underline">
+                  Create an Account
+                </button>
+              </p>
+            </div>
+            <button
+              type="button"
+              id="modeSwitchPill"
+              onclick="toggleAuthMode()"
+              class="rounded-lg border border-[#2B2B34] bg-[#141419] px-2.5 py-1 text-[11px] font-semibold text-zinc-300 transition hover:border-[#FF5A1F] hover:text-[#FF5A1F]"
+            >
+              Create Account
+            </button>
+          </div>
+
+          <!-- SIGN IN FORM (Default Active) -->
+          <form id="signInForm" onsubmit="handleSignIn(event)" class="mt-5 space-y-4">
+            <div>
+              <label for="loginEmail" class="mb-1.5 block text-xs font-semibold text-zinc-300 [&:not(.dark)]:text-gray-700">Email Address</label>
+              <input
+                id="loginEmail"
+                type="email"
+                required
+                placeholder="you@example.com"
+                class="input-field w-full rounded-xl px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="loginPassword" class="mb-1.5 block text-xs font-semibold text-zinc-300 [&:not(.dark)]:text-gray-700">Password</label>
+              <div class="relative">
+                <input
+                  id="loginPassword"
+                  type="password"
+                  required
+                  placeholder="Enter your password"
+                  class="input-field w-full rounded-xl px-3.5 py-2.5 pr-10 text-sm"
+                />
+                <button
+                  type="button"
+                  onclick="togglePasswordVisibility('loginPassword', 'loginEyeIcon')"
+                  aria-label="Toggle password visibility"
+                  class="absolute inset-y-0 right-0 flex items-center pr-3 text-zinc-400 transition hover:text-[#FF5A1F]"
+                >
+                  <svg id="loginEyeIcon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+              <div class="mt-1.5 flex justify-end">
+                <button
+                  type="button"
+                  onclick="openForgotPasswordModal()"
+                  class="text-xs font-medium text-[#FF5A1F] hover:underline"
+                >
+                  Forgot Password?
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              id="signInSubmitBtn"
+              class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5A1F] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-[#FF5A1F]/20 transition hover:bg-[#E64A12] active:scale-[0.99]"
+            >
+              <span id="signInBtnText">Sign In</span>
+            </button>
+          </form>
+
+          <!-- FULL REGISTER FORM (Toggled when user clicks Create an Account) -->
+          <form id="fullRegisterForm" onsubmit="handleFullRegister(event)" class="mt-5 hidden space-y-3.5">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label for="regFullFirst" class="mb-1 block text-xs font-semibold text-zinc-300 [&:not(.dark)]:text-gray-700">First Name</label>
+                <input id="regFullFirst" type="text" required placeholder="First Name" class="input-field w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="regFullLast" class="mb-1 block text-xs font-semibold text-zinc-300 [&:not(.dark)]:text-gray-700">Last Name</label>
+                <input id="regFullLast" type="text" required placeholder="Last Name" class="input-field w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label for="regFullEmail" class="mb-1 block text-xs font-semibold text-zinc-300 [&:not(.dark)]:text-gray-700">Email Address</label>
+              <input id="regFullEmail" type="email" required placeholder="you@example.com" class="input-field w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            </div>
+
+            <div>
+              <label for="regFullPassword" class="mb-1 block text-xs font-semibold text-zinc-300 [&:not(.dark)]:text-gray-700">Create Password</label>
+              <div class="relative">
+                <input id="regFullPassword" type="password" required minlength="8" placeholder="At least 8 characters" class="input-field w-full rounded-xl px-3.5 py-2.5 pr-10 text-sm" />
+                <button
+                  type="button"
+                  onclick="togglePasswordVisibility('regFullPassword', 'regFullEyeIcon')"
+                  aria-label="Toggle password visibility"
+                  class="absolute inset-y-0 right-0 flex items-center pr-3 text-zinc-400 transition hover:text-[#FF5A1F]"
+                >
+                  <svg id="regFullEyeIcon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full rounded-xl bg-[#FF5A1F] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-[#FF5A1F]/20 transition hover:bg-[#E64A12]"
+            >
+              Create Vellora Account
+            </button>
+
+            <p class="text-center text-xs text-zinc-400">
+              Already have an account?
+              <button type="button" onclick="toggleAuthMode('signin')" class="font-semibold text-[#FF5A1F] hover:underline">Sign In</button>
+            </p>
+          </form>
+
+          <form id="resetCompletionForm" onsubmit="handleResetCompletion(event)" class="mt-5 hidden space-y-3.5">
+            <div>
+              <label for="newPassword" class="mb-1 block text-xs font-semibold text-zinc-300 [&:not(.dark)]:text-gray-700">New Password</label>
+              <input id="newPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" class="input-field w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="confirmNewPassword" class="mb-1 block text-xs font-semibold text-zinc-300 [&:not(.dark)]:text-gray-700">Confirm New Password</label>
+              <input id="confirmNewPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Re-enter your new password" class="input-field w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-[#FF5A1F] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#E64A12]">
+              Update Password
+            </button>
+          </form>
+
+          <!-- Divider: or continue with -->
+          <div id="oauthDivider" class="my-5 flex items-center gap-3">
+            <div class="h-px flex-1 bg-[#24242C] [&:not(.dark)]:bg-gray-200"></div>
+            <span class="text-xs font-medium text-zinc-400">or continue with</span>
+            <div class="h-px flex-1 bg-[#24242C] [&:not(.dark)]:bg-gray-200"></div>
+          </div>
+
+          <!-- OAuth Provider Buttons -->
+          <div id="oauthButtons" class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <button
+              type="button"
+              onclick="handleOAuth('Google')"
+              class="surface-subtle flex items-center justify-center gap-2 rounded-xl border border-[#2B2B35] px-3 py-2.5 text-xs font-semibold transition hover:border-[#FF5A1F]"
+            >
+              <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.8 5 12 5z"/>
+                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.6z"/>
+                <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+                <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.2 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="handleOAuth('Apple')"
+              class="surface-subtle flex items-center justify-center gap-2 rounded-xl border border-[#2B2B35] px-3 py-2.5 text-xs font-semibold transition hover:border-[#FF5A1F]"
+            >
+              <svg class="h-4 w-4 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
+              </svg>
+              <span>Continue with Apple</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="handleOAuth('Microsoft')"
+              class="surface-subtle flex items-center justify-center gap-2 rounded-xl border border-[#2B2B35] px-3 py-2.5 text-xs font-semibold transition hover:border-[#FF5A1F]"
+            >
+              <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="9.5" height="9.5" fill="#F25022"/>
+                <rect x="12.5" y="2" width="9.5" height="9.5" fill="#7FBA00"/>
+                <rect x="2" y="12.5" width="9.5" height="9.5" fill="#00A4EF"/>
+                <rect x="12.5" y="12.5" width="9.5" height="9.5" fill="#FFB900"/>
+              </svg>
+              <span>Continue with Microsoft</span>
+            </button>
+          </div>
+
+          <!-- Quick Create Account Strip -->
+          <form id="quickCreateForm" onsubmit="handleQuickRegister(event)" class="space-y-2.5">
+            <div class="text-xs font-bold text-zinc-200 [&:not(.dark)]:text-gray-800">Create Account</div>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <input
+                id="quickFirstName"
+                type="text"
+                required
+                placeholder="First Name"
+                class="input-field w-full rounded-lg px-3 py-2 text-xs"
+              />
+              <input
+                id="quickEmail"
+                type="email"
+                required
+                placeholder="Email Address"
+                class="input-field w-full rounded-lg px-3 py-2 text-xs"
+              />
+            </div>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div class="relative sm:col-span-2">
+                <input
+                  id="quickPassword"
+                  type="password"
+                  required
+                  minlength="8"
+                  placeholder="At least 8 characters"
+                  class="input-field w-full rounded-lg px-3 py-2 pr-9 text-xs"
+                />
+                <button
+                  type="button"
+                  onclick="togglePasswordVisibility('quickPassword', 'quickEyeIcon')"
+                  aria-label="Toggle quick password visibility"
+                  class="absolute inset-y-0 right-0 flex items-center pr-2.5 text-zinc-400 transition hover:text-[#FF5A1F]"
+                >
+                  <svg id="quickEyeIcon" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+              <button
+                type="submit"
+                class="rounded-lg bg-[#FF5A1F] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#E64A12]"
+              >
+                Register
+              </button>
+            </div>
+          </form>
+
+          <p class="mt-5 border-t border-[#2B2B34] pt-4 text-center text-xs text-zinc-400">
+            Restaurant partners?
+            <a href="/bistrosync-admin-dashboard-v2/dashboard.html" class="font-semibold text-[#FF5A1F] hover:underline">Open BistroSync</a>
+          </p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Forgot Password Modal -->
+  <div id="forgotModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle">
+    <div class="surface-card w-full max-w-md rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="forgotModalTitle" class="text-lg font-bold">Reset Vellora Password</h3>
+          <p class="mt-1 text-xs text-zinc-400">Enter your email address and we'll send a password reset link.</p>
+        </div>
+        <button type="button" onclick="closeForgotPasswordModal()" aria-label="Close modal" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="forgotForm" onsubmit="handleForgotSubmit(event)" class="mt-4 space-y-3.5">
+        <div>
+          <label for="resetEmail" class="mb-1 block text-xs font-medium text-zinc-400">Account Email Address</label>
+          <input id="resetEmail" type="email" required placeholder="you@example.com" class="input-field w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <p id="resetFeedback" class="hidden text-xs font-medium text-emerald-400"></p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeForgotPasswordModal()" class="rounded-xl border border-[#2B2B34] px-4 py-2 text-xs font-semibold text-zinc-300 hover:bg-zinc-800/60">
+            Cancel
+          </button>
+          <button type="submit" class="rounded-xl bg-[#FF5A1F] px-4 py-2 text-xs font-bold text-white hover:bg-[#E64A12]">
+            Send Reset Link
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Info / Partner / Help Modal -->
+  <div id="infoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="surface-card w-full max-w-md rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <h3 id="infoModalTitle" class="text-lg font-bold">Vellora Jos</h3>
+        <button type="button" onclick="closeInfoModal()" aria-label="Close modal" class="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <p id="infoModalBody" class="mt-3 text-sm leading-relaxed text-zinc-400"></p>
+      <div class="mt-5 flex justify-end">
+        <button type="button" onclick="closeInfoModal()" class="rounded-xl bg-[#FF5A1F] px-4 py-2 text-xs font-bold text-white hover:bg-[#E64A12]">
+          Got it
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-[#FF5A1F]/40 bg-[#121216] px-4 py-3 text-xs font-medium text-white shadow-2xl">
+    <span id="toastMessage">Signed in to Vellora.</span>
+  </div>
+
+  <script src="appwrite-config.js"></script>
+  <script src="sign-in.js"></script>
+  <script src="appwrite-auth.js"></script>
+</body>
+</html>

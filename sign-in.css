@@ -1,0 +1,74 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  color-scheme: dark;
+}
+
+html:not(.dark) {
+  color-scheme: light;
+}
+
+body {
+  background-color: #000000;
+  color: #F5F5F7;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+html:not(.dark) body {
+  background-color: #F6F7F9;
+  color: #111318;
+}
+
+.surface-card {
+  background-color: #0B0B0D;
+  border: 1px solid #222226;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+html:not(.dark) .surface-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E7EB;
+}
+
+.surface-subtle {
+  background-color: #121216;
+  border: 1px solid #26262C;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+html:not(.dark) .surface-subtle {
+  background-color: #F9FAFB;
+  border: 1px solid #E5E7EB;
+}
+
+.input-field {
+  background-color: #141418;
+  border: 1px solid #2A2A32;
+  color: #F5F5F7;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+}
+
+.input-field::placeholder {
+  color: #71717A;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: #FF5A1F;
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.18);
+}
+
+html:not(.dark) .input-field {
+  background-color: #FFFFFF;
+  border: 1px solid #D1D5DB;
+  color: #111318;
+}
+
+html:not(.dark) .input-field::placeholder {
+  color: #9CA3AF;
+}
+
+html:not(.dark) .input-field:focus {
+  border-color: #FF5A1F;
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.15);
+}

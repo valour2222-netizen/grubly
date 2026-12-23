@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Track Your Order • vellora</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem("vellora-theme");
+      var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="track-order.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="#" class="brand-logo" id="brandHomeLink" aria-label="Vellora home">
+          <img class="brand-image" src="images/vellora-logo.jpg" alt="Vellora" />
+        </a>
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="text"
+            id="orderSearchInput"
+            class="search-input"
+            placeholder="Search order ID, restaurant, or rider..."
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to dark theme" title="Switch theme">
+          <span class="theme-icon" id="themeIcon" aria-hidden="true">☾</span>
+        </button>
+        <button type="button" class="help-btn" id="helpSupportBtn">
+          <span class="help-circle">?</span>
+          <span>Help &amp; Support</span>
+        </button>
+        <button type="button" class="bell-btn" id="notifBellBtn" aria-label="Order alerts">
+          <span aria-hidden="true">🔔</span>
+          <span class="bell-dot" id="notifDot"></span>
+        </button>
+        <div class="profile-chip">
+          <span class="avatar-dot">GV</span>
+          <span class="profile-label">Valour G.</span>
+          <span class="chev" aria-hidden="true">⌄</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="locked-gate" id="lockedGateBanner" hidden>
+    <div class="locked-card">
+      <div class="locked-icon" aria-hidden="true">🔒</div>
+      <h2>Post-Order Tracking Unlocked Only After Ordering</h2>
+      <p>
+        Live tracking appears here after Paystack confirms payment and 2Go accepts the delivery booking.
+      </p>
+    </div>
+  </div>
+
+  <main class="tracker-main" id="trackerMainView">
+    <div class="page-head">
+      <h1 class="page-title" id="orderHeading">
+        Track Your Order
+      </h1>
+    </div>
+
+    <div class="tracker-layout">
+      <!-- Left Column -->
+      <div class="left-stack">
+        <!-- ETA & Stepper Card -->
+        <section class="card eta-card" aria-label="Estimated Arrival and Progress">
+          <div class="eta-header">
+            <span class="clock-ring" aria-hidden="true">◔</span>
+            <div>
+              <div class="eta-primary" id="etaPrimaryText">Arriving in 14 mins</div>
+              <div class="eta-secondary" id="etaSecondaryText">Estimated arrival: 1:05 PM</div>
+            </div>
+          </div>
+
+          <div class="stepper" id="orderStepper"></div>
+        </section>
+
+        <!-- Rider Card -->
+        <section class="card rider-card" aria-label="Assigned Rider">
+          <div class="rider-top">
+            <div class="rider-photo" id="riderPhoto" aria-hidden="true">MK</div>
+            <div class="rider-meta">
+              <div class="rider-name-row">
+                <span class="rider-name" id="riderName">Marcus K.</span>
+                <span class="rider-mode" id="riderMode">🏍️ Dispatch Bike</span>
+              </div>
+              <div class="rider-rating">
+                <span class="rating-num" id="riderRating">4.9</span>
+                <span class="star" aria-hidden="true">★</span>
+                <span class="rating-sub" id="riderTrips">(1,200+ deliveries)</span>
+              </div>
+              <div class="rider-note" id="riderNote">Marcus is on his way on a dispatch bike</div>
+            </div>
+          </div>
+          <div class="shipment-status-list" id="shipmentStatusList" aria-live="polite"></div>
+        </section>
+
+        <!-- Order Summary Card -->
+        <section class="card summary-card" aria-label="Order Summary">
+          <h2 class="summary-title" id="summaryTitle">Kilimanjaro Restaurant Jos • 3 Items</h2>
+          <div class="summary-list" id="summaryItems"></div>
+          <div class="summary-bottom">
+            <span class="delivery-address" id="deliveryAddressText">Delivery to: Yakubu Gowon Way, Jos</span>
+            <span class="total-paid" id="totalPaidText">Total Paid: ₦11,300</span>
+          </div>
+        </section>
+      </div>
+
+      <section class="card map-panel" aria-label="Live delivery map">
+        <div class="map-heading">
+          <div>
+            <h2 class="map-title">Google Maps delivery tracking</h2>
+            <p class="map-privacy-note">
+              Pickup, drop-off, and live 2Go rider locations are shown when available. Google Maps receives map requests.
+            </p>
+          </div>
+        </div>
+        <p class="location-status" id="locationStatus" role="status" aria-live="polite">
+          Waiting for live delivery locations.
+        </p>
+        <div class="map-canvas-wrap">
+          <div class="map-viewport" id="mapViewport" role="application" aria-label="Google Map showing delivery locations"></div>
+          <div class="map-controls" aria-label="Map controls">
+            <button type="button" class="map-ctrl-btn" id="zoomInBtn" title="Zoom in" aria-label="Zoom in">+</button>
+            <button type="button" class="map-ctrl-btn" id="zoomOutBtn" title="Zoom out" aria-label="Zoom out">−</button>
+            <button type="button" class="map-ctrl-btn" id="centerBtn" title="Re-center map" aria-label="Re-center map">⌖</button>
+          </div>
+        </div>
+        <div class="map-footer">
+          <span id="mapFooterText">Courier positions refresh automatically while deliveries are active.</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="google-maps.js"></script>
+  <script src="track-order.js"></script>
+</body>
+</html>

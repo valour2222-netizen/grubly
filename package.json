@@ -1,0 +1,10 @@
+
+
+
+  "name": "vellora",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "create-menu-invite": "node scripts/create-menu-invite.js"
+  }
+}

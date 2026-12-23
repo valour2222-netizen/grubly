@@ -1,0 +1,6 @@
+.env
+node_modules/
+data/2go-bookings.json
+data/2go-bookings.json.tmp
+data/menu-*.json
+data/menu-*.json.*.tmp
