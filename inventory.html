@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BistroSync — Manage menu items</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="inventory.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <a href="dashboard.html" class="brand"><div class="brand-icon">🍴</div><span>BistroSync</span></a>
+    <p class="nav-caption">RESTAURANT PORTAL</p>
+    <ul class="nav-menu">
+      <li class="nav-item"><a href="dashboard.html">▦ <span>Overview</span></a></li>
+      <li class="nav-item active"><a href="inventory.html">🍽️ <span>Menu items</span></a></li>
+      <li class="nav-item"><a href="../index.html">↗ <span>Customer app</span></a></li>
+    </ul>
+    <div class="sidebar-footer"><div class="avatar" id="userAvatar">BS</div><span id="userIdentity">Restaurant team</span></div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="workspace-label"><span class="workspace-dot"></span><span id="restaurantName">Restaurant portal</span></div>
+      <div class="topbar-actions">
+        <label class="restaurant-picker">Restaurant<select id="restaurantSelect" aria-label="Select restaurant"></select></label>
+        <a class="topbar-back" href="../index.html">Preview customer app ↗</a>
+      </div>
+    </header>
+
+    <main class="content">
+      <div id="menuContent" hidden>
+      <div class="page-header">
+        <div class="page-title">
+          <p class="eyebrow">CUSTOMER ORDERING MENU</p>
+          <h1>Menu items</h1>
+          <p>Edit the food and prices customers see under your restaurant in Crave Fetch.</p>
+        </div>
+        <button class="btn btn-primary" id="addItemButton" type="button">＋ Add menu item</button>
+      </div>
+
+      <section class="stats-grid inventory-stats" aria-label="Menu summary">
+        <div class="card stat-card"><div class="label">Menu items</div><div class="value" id="totalItemCount">—</div><div class="sub">Across your menu sections</div></div>
+        <div class="card stat-card"><div class="label">Available to order</div><div class="value" id="availableItemCount">—</div><div class="sub">Shown as orderable to customers</div></div>
+        <div class="card stat-card"><div class="label">Unavailable</div><div class="value" id="unavailableItemCount">—</div><div class="sub">Temporarily paused from ordering</div></div>
+        <div class="card stat-card"><div class="label">Menu sections</div><div class="value" id="menuSectionCount">—</div><div class="sub">Categories in your customer menu</div></div>
+      </section>
+
+      <section class="card inventory-panel" id="menu-list">
+        <div class="inventory-panel-heading">
+          <div><h2>Your food menu</h2><p>Changes are published to your Crave Fetch restaurant listing.</p></div>
+          <a class="btn btn-outline" href="../index.html">Open customer app ↗</a>
+        </div>
+        <div class="filter-bar inventory-filters">
+          <label class="inventory-search"><span aria-hidden="true">⌕</span><input type="search" id="menuSearch" placeholder="Search dish or description" aria-label="Search menu items" /></label>
+          <select id="sectionFilter" aria-label="Filter by menu section"><option value="All">All sections</option></select>
+          <select id="availabilityFilter" aria-label="Filter by ordering availability">
+            <option value="All">All items</option>
+            <option value="available">Available to order</option>
+            <option value="unavailable">Unavailable</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Food item</th><th>Menu section</th><th>Price</th><th>Ordering status</th><th>Actions</th></tr></thead>
+            <tbody id="menuTableBody"></tbody>
+          </table>
+          <p class="table-empty" id="tableEmpty" hidden>No menu items match these filters.</p>
+        </div>
+      </section>
+      </div>
+
+      <section class="claim-panel card" id="claimPanel" hidden>
+        <p class="eyebrow">RESTAURANT OWNER ACCESS</p>
+        <h2>Connect a restaurant</h2>
+        <p>Enter the one-time invitation code from the Crave Fetch team to manage this restaurant.</p>
+        <form id="claimForm" class="claim-form">
+          <label for="inviteCode">Restaurant invitation code</label>
+          <div class="claim-controls"><input id="inviteCode" name="code" type="text" maxlength="64" required /><button class="btn btn-primary" type="submit">Claim restaurant</button></div>
+          <p class="form-error" id="claimError" role="alert" hidden></p>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <aside class="item-drawer card" id="itemDrawer" aria-label="Menu item details" hidden>
+    <button class="drawer-close" id="closeDrawer" type="button" aria-label="Close menu item details">×</button>
+    <p class="eyebrow">CUSTOMER MENU ITEM</p>
+    <h2 id="drawerName"></h2>
+    <p class="drawer-sku" id="drawerSection"></p>
+    <p class="drawer-description" id="drawerDescription"></p>
+    <div class="drawer-price"><span>Customer price</span><strong id="drawerPrice"></strong></div>
+    <label class="auto-reorder-control">
+      <span><strong>Available to order</strong><small>Show this item as orderable in your restaurant menu.</small></span>
+      <span class="switch"><input type="checkbox" id="availableToggle" /><span class="slider"></span></span>
+    </label>
+    <div class="drawer-actions">
+      <button class="btn btn-outline" id="editItemButton" type="button">Edit details</button>
+      <button class="btn btn-outline danger-button" id="deleteItemButton" type="button">Remove item</button>
+    </div>
+  </aside>
+
+  <dialog class="inventory-dialog" id="menuDialog">
+    <form id="menuForm">
+      <div class="dialog-heading">
+        <div><p class="eyebrow" id="dialogEyebrow">CUSTOMER MENU</p><h2 id="dialogTitle">Add menu item</h2></div>
+        <button class="drawer-close" id="closeDialog" type="button" aria-label="Close dialog">×</button>
+      </div>
+      <div class="form-error" id="formError" role="alert" hidden></div>
+      <div class="dialog-fields">
+        <label>Food item name<input type="text" name="name" maxlength="120" required /></label>
+        <label>Menu section<input type="text" name="section" list="sectionOptions" maxlength="80" placeholder="e.g. Rice & Meals" required /><datalist id="sectionOptions"></datalist></label>
+        <label>Description<textarea name="description" rows="3" maxlength="600" placeholder="Tell customers what comes with this dish"></textarea></label>
+        <label>Price (₦)<input type="number" name="price" min="0" step="1" required /></label>
+        <label class="dialog-check"><input type="checkbox" name="available" checked /> Available to order in the customer app</label>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-outline" id="cancelDialog" type="button">Cancel</button>
+        <button class="btn btn-primary" id="submitDialog" type="submit">Add to menu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../app.js"></script>
+  <script src="menu-store.js"></script>
+  <script src="inventory.js"></script>
+</body>
+</html>

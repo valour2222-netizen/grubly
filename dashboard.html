@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BistroSync — Restaurant menu dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <a href="dashboard.html" class="brand"><div class="brand-icon">🍴</div><span>BistroSync</span></a>
+    <p class="nav-caption">RESTAURANT PORTAL</p>
+    <ul class="nav-menu">
+      <li class="nav-item active"><a href="dashboard.html">▦ <span>Overview</span></a></li>
+      <li class="nav-item"><a href="inventory.html">🍽️ <span>Menu items</span></a></li>
+      <li class="nav-item"><a href="../index.html">↗ <span>Customer app</span></a></li>
+    </ul>
+    <div class="sidebar-footer"><div class="avatar" id="userAvatar">BS</div><span id="userIdentity">Restaurant team</span></div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="workspace-label"><span class="workspace-dot"></span><span id="restaurantName">Restaurant portal</span></div>
+      <div class="topbar-actions"><span class="sync-state"><span class="sync-dot"></span>Changes publish to Crave Fetch</span></div>
+    </header>
+
+    <main class="content">
+      <section class="claim-panel card" id="claimPanel" hidden>
+        <div class="claim-icon">🔐</div>
+        <p class="eyebrow">RESTAURANT OWNER ACCESS</p>
+        <h1>Connect your restaurant</h1>
+        <p>Sign in with your restaurant account, then enter the one-time invitation code from the Crave Fetch team.</p>
+        <form id="claimForm" class="claim-form">
+          <label for="inviteCode">Restaurant invitation code</label>
+          <div class="claim-controls">
+            <input id="inviteCode" name="code" type="text" inputmode="text" autocomplete="one-time-code" maxlength="64" required />
+            <button class="btn btn-primary" type="submit">Claim restaurant</button>
+          </div>
+          <p class="form-error" id="claimError" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <div id="dashboardContent" hidden>
+        <div class="page-header">
+          <div class="page-title">
+            <p class="eyebrow">RESTAURANT MENU · <span id="todayDate"></span></p>
+            <h1 id="greeting">Your menu, at a glance</h1>
+            <p>Update your dishes and prices here. Published changes appear in the customer app.</p>
+          </div>
+          <div class="header-actions">
+            <label class="restaurant-picker">Restaurant<select id="restaurantSelect" aria-label="Select restaurant"></select></label>
+            <a class="btn btn-outline" href="../index.html">Preview customer app ↗</a>
+            <a class="btn btn-primary" href="inventory.html">＋ Manage menu</a>
+          </div>
+        </div>
+
+        <section class="stats-grid stock-stats" aria-label="Menu summary">
+          <div class="card stat-card"><div class="label">Menu items <span>🍽️</span></div><div class="value" id="menuItemCount">—</div><div class="sub">Across your menu sections</div></div>
+          <div class="card stat-card"><div class="label">Available to order <span class="metric-icon positive">✓</span></div><div class="value" id="availableCount">—</div><div class="sub">Visible and orderable in the app</div></div>
+          <div class="card stat-card"><div class="label">Unavailable <span class="metric-icon danger">!</span></div><div class="value" id="unavailableCount">—</div><div class="sub">Hidden from ordering until re-enabled</div></div>
+          <div class="card stat-card"><div class="label">Menu sections <span>▤</span></div><div class="value" id="sectionCount">—</div><div class="sub">Categories customers can browse</div></div>
+        </section>
+
+        <section class="ops-grid">
+          <div class="card attention-card">
+            <div class="section-heading">
+              <div><p class="eyebrow">MENU STATUS</p><h2>Unavailable items</h2></div>
+              <a href="inventory.html?filter=unavailable" class="text-link">Manage items <span>→</span></a>
+            </div>
+            <div id="unavailableList" class="attention-list"></div>
+          </div>
+          <aside class="card quick-actions-card">
+            <p class="eyebrow">QUICK ACTIONS</p>
+            <h2>Keep your menu current</h2>
+            <p class="muted-copy">Edit a dish, update its price, or pause ordering for an item that is temporarily unavailable.</p>
+            <a href="inventory.html" class="workflow-link"><span class="workflow-icon">✎</span><span><strong>Edit menu items</strong><small>Names, sections, descriptions, and prices</small></span><span class="workflow-arrow">→</span></a>
+            <a href="../index.html" class="workflow-link"><span class="workflow-icon">↗</span><span><strong>Preview customer app</strong><small>See your restaurant’s ordering menu</small></span><span class="workflow-arrow">→</span></a>
+            <div class="workflow-note"><span>i</span> Menu changes are saved on the Crave Fetch server.</div>
+          </aside>
+        </section>
+
+        <section class="card activity-card">
+          <div class="section-heading">
+            <div><p class="eyebrow">CHANGE LOG</p><h2>Recent menu updates</h2></div>
+          </div>
+          <div id="activityList" class="activity-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="../app.js"></script>
+  <script src="menu-store.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
